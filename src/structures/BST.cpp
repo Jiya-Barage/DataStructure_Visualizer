@@ -7,6 +7,21 @@ BST::BST()
     root = nullptr;
 }
 
+BST::~BST()
+{
+    destroy(root);
+}
+
+void BST::destroy(Node* node)
+{
+    if (node == nullptr)
+        return;
+
+    destroy(node->left);
+    destroy(node->right);
+    delete node;
+}
+
 BST::Node* BST::createNode(int value)
 {
     Node* newNode = new Node;
@@ -122,4 +137,98 @@ void BST::postorder()
     cout << "Postorder: ";
     postorder(root);
     cout << endl;
+}
+
+BST::Node* BST::minNode(Node* node)
+{
+    while (node->left != nullptr)
+        node = node->left;
+    return node;
+}
+
+BST::Node* BST::remove(Node* node, int value, bool& removed)
+{
+    if (node == nullptr)
+        return nullptr;
+
+    if (value < node->data)
+    {
+        node->left = remove(node->left, value, removed);
+    }
+    else if (value > node->data)
+    {
+        node->right = remove(node->right, value, removed);
+    }
+    else
+    {
+        removed = true;
+
+        if (node->left == nullptr)           // zero or one child (right)
+        {
+            Node* child = node->right;
+            delete node;
+            return child;
+        }
+        if (node->right == nullptr)          // one child (left)
+        {
+            Node* child = node->left;
+            delete node;
+            return child;
+        }
+
+        // Two children: copy the inorder successor, then delete that node instead.
+        Node* successor = minNode(node->right);
+        node->data = successor->data;
+        bool ignored = false;
+        node->right = remove(node->right, successor->data, ignored);
+    }
+
+    return node;
+}
+
+bool BST::remove(int value)
+{
+    bool removed = false;
+    root = remove(root, value, removed);
+    return removed;
+}
+
+int BST::height(Node* node)
+{
+    if (node == nullptr)
+        return 0;
+
+    int l = height(node->left);
+    int r = height(node->right);
+    return 1 + (l > r ? l : r);
+}
+
+int BST::height() { return height(root); }
+
+int BST::countNodes(Node* node)
+{
+    if (node == nullptr)
+        return 0;
+
+    return 1 + countNodes(node->left) + countNodes(node->right);
+}
+
+int BST::size() { return countNodes(root); }
+
+void BST::fill(Node* node, int out[], int& pos, int limit)
+{
+    if (node == nullptr || pos >= limit)
+        return;
+
+    fill(node->left, out, pos, limit);
+    if (pos < limit)
+        out[pos++] = node->data;
+    fill(node->right, out, pos, limit);
+}
+
+int BST::toSortedArray(int out[], int limit)
+{
+    int pos = 0;
+    fill(root, out, pos, limit);
+    return pos;
 }

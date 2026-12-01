@@ -18,6 +18,23 @@ BinaryTree::Node* BinaryTree::createNode(int value)
     return newNode;
 }
 
+BinaryTree::~BinaryTree()
+{
+    destroy(root);
+}
+
+void BinaryTree::destroy(Node* node)
+{
+    if (node == nullptr)
+        return;
+
+    destroy(node->left);
+    destroy(node->right);
+    delete node;
+}
+
+// Level-order insertion: walk the tree breadth-first and attach the new node
+// to the first node that has a free child slot.
 void BinaryTree::insert(int value)
 {
     Node* newNode = createNode(value);
@@ -28,25 +45,95 @@ void BinaryTree::insert(int value)
         return;
     }
 
-    Node* current = root;
+    int capacity = 16, head = 0, tail = 0;
+    Node** queue = new Node*[capacity];
+    queue[tail++] = root;
 
-    while (true)
+    while (head < tail)
     {
+        Node* current = queue[head++];
+
         if (current->left == nullptr)
         {
             current->left = newNode;
-            return;
+            break;
         }
-
         if (current->right == nullptr)
         {
             current->right = newNode;
-            return;
+            break;
         }
 
-        current = current->left;
+        if (tail + 2 > capacity)
+        {
+            Node** bigger = new Node*[capacity * 2];
+            for (int i = head; i < tail; i++)
+                bigger[i] = queue[i];
+            delete[] queue;
+            queue = bigger;
+            capacity *= 2;
+        }
+        queue[tail++] = current->left;
+        queue[tail++] = current->right;
     }
+
+    delete[] queue;
 }
+
+void BinaryTree::levelorder()
+{
+    cout << "Levelorder: ";
+    if (root != nullptr)
+    {
+        int capacity = 16, head = 0, tail = 0;
+        Node** queue = new Node*[capacity];
+        queue[tail++] = root;
+
+        while (head < tail)
+        {
+            Node* current = queue[head++];
+            cout << current->data << " ";
+
+            if (tail + 2 > capacity)
+            {
+                Node** bigger = new Node*[capacity * 2];
+                for (int i = head; i < tail; i++)
+                    bigger[i] = queue[i];
+                delete[] queue;
+                queue = bigger;
+                capacity *= 2;
+            }
+            if (current->left != nullptr)
+                queue[tail++] = current->left;
+            if (current->right != nullptr)
+                queue[tail++] = current->right;
+        }
+        delete[] queue;
+    }
+    cout << endl;
+}
+
+int BinaryTree::height(Node* node)
+{
+    if (node == nullptr)
+        return 0;
+
+    int l = height(node->left);
+    int r = height(node->right);
+    return 1 + (l > r ? l : r);
+}
+
+int BinaryTree::height() { return height(root); }
+
+int BinaryTree::countNodes(Node* node)
+{
+    if (node == nullptr)
+        return 0;
+
+    return 1 + countNodes(node->left) + countNodes(node->right);
+}
+
+int BinaryTree::size() { return countNodes(root); }
 
 void BinaryTree::inorder(Node* node)
 {

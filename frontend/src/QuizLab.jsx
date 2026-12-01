@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LEVELS, QUESTIONS, TOPICS } from "./quizData";
+import { generateQuestions, hasGenerators } from "./quizGen";
 import "./Extras.css";
 
 const SECONDS_PER_QUESTION = { Easy: 30, Medium: 40, Hard: 60, Mixed: 40 };
@@ -22,7 +23,7 @@ export default function QuizLab() {
   const [mode, setMode] = useState("Practice");
   const [level, setLevel] = useState("Easy");
   const [topic, setTopic] = useState(TOPICS[0]);
-  const [count, setCount] = useState(8);
+  const [count, setCount] = useState(10);
   const [questions, setQuestions] = useState([]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState([]); // chosen option per question
@@ -31,26 +32,42 @@ export default function QuizLab() {
   const [best, setBest] = useState(loadBest);
   const [startedAt, setStartedAt] = useState(0);
   const [elapsed, setElapsed] = useState(0);
+  const [retried, setRetried] = useState(false);
   const finishRef = useRef(null);
 
   const pool = useMemo(
     () => QUESTIONS.filter((q) => (level === "Mixed" || q.level === level) && (topic === TOPICS[0] || q.topic === topic)),
     [level, topic]
   );
-  const available = pool.length;
-  const effectiveCount = Math.min(count, available);
+  const hasGen = hasGenerators(level, topic);
+  const available = pool.length + (hasGen ? 1000 : 0);   // generated questions never run out
+  const effectiveCount = hasGen ? count : Math.min(count, pool.length);
 
-  function start() {
-    const chosen = shuffle(pool).slice(0, effectiveCount).map((q) => {
+  function prepare(list) {
+    return list.map((q) => {
       const order = shuffle(q.options.map((text, i) => ({ text, i })));
       return { ...q, order, answerPos: order.findIndex((o) => o.i === q.answer) };
     });
+  }
+
+  function start(retryList) {
+    let chosen;
+    if (Array.isArray(retryList)) {
+      chosen = prepare(shuffle(retryList));
+    } else {
+      // written questions + freshly generated ones, mixed together
+      const written = shuffle(pool);
+      const generated = generateQuestions(level, topic, count);
+      const mixed = shuffle([...written.slice(0, count), ...generated]);
+      chosen = prepare(mixed.slice(0, effectiveCount));
+    }
     setQuestions(chosen);
     setPicked(Array(chosen.length).fill(null));
     setIndex(0);
     setLocked(false);
     setStartedAt(Date.now());
     setSecondsLeft(mode === "Test" ? chosen.length * SECONDS_PER_QUESTION[level] : 0);
+    setRetried(Array.isArray(retryList));
     setStage("running");
   }
 
@@ -138,7 +155,7 @@ export default function QuizLab() {
             <div>
               <p className="quiz-label">Questions</p>
               <div className="seg">
-                {[5, 8, 12].map((c) => (
+                {[5, 10, 15, 20, 30, 50].map((c) => (
                   <button key={c} className={count === c ? "on" : ""} onClick={() => setCount(c)}>{c}</button>
                 ))}
               </div>
@@ -146,11 +163,11 @@ export default function QuizLab() {
           </div>
 
           <div className="x-row" style={{ marginTop: 22 }}>
-            <button className="x-btn primary" onClick={start} disabled={available === 0}>Start {mode.toLowerCase()}</button>
+            <button className="x-btn primary" onClick={() => start()} disabled={available === 0 || effectiveCount === 0}>Start {mode.toLowerCase()}</button>
             <span className="x-sub" style={{ margin: 0 }}>
-              {available === 0
+              {pool.length === 0 && !hasGen
                 ? "No questions match this combination. Try another topic or difficulty."
-                : `${effectiveCount} question${effectiveCount > 1 ? "s" : ""} available${effectiveCount < count ? " for this filter" : ""}` +
+                : `${effectiveCount} question${effectiveCount > 1 ? "s" : ""} · ${pool.length} written${hasGen ? " + new generated ones every time" : ""}` +
                   (mode === "Test" ? ` · ${fmt(effectiveCount * SECONDS_PER_QUESTION[level])} time limit` : "")}
             </span>
           </div>
@@ -186,7 +203,7 @@ export default function QuizLab() {
           <div className="x-stat"><span>Score</span><strong>{score} / {questions.length}</strong></div>
           <div className="x-stat"><span>Percentage</span><strong>{pct}%</strong></div>
           <div className="x-stat"><span>Time taken</span><strong>{fmt(elapsed)}</strong></div>
-          <div className="x-stat"><span>Level</span><strong>{mode} · {level}</strong></div>
+          <div className="x-stat"><span>Level</span><strong>{mode} · {level}</strong>{retried && <small>retry of missed questions</small>}</div>
         </section>
 
         <section className="x-card">
@@ -197,7 +214,10 @@ export default function QuizLab() {
             ))}
           </div>
           <div className="x-row">
-            <button className="x-btn primary" onClick={start}>Try again</button>
+            <button className="x-btn primary" onClick={() => start()}>New {mode.toLowerCase()}, same settings</button>
+            {score < questions.length && (
+              <button className="x-btn" onClick={() => start(questions.filter((qq, i) => picked[i] !== qq.answerPos))}>Retry the {questions.length - score} I missed</button>
+            )}
             <button className="x-btn" onClick={() => setStage("setup")}>Change settings</button>
           </div>
         </section>
@@ -209,7 +229,7 @@ export default function QuizLab() {
               const ok = picked[i] === qq.answerPos;
               return (
                 <div key={i} className={`review-item ${ok ? "right" : "wrong"}`}>
-                  <p className="review-q">{i + 1}. {qq.q}</p>
+                  <p className="review-q" style={{ whiteSpace: "pre-line" }}>{i + 1}. {qq.q}</p>
                   <p className="review-a">
                     Your answer: <b>{picked[i] === null ? "not answered" : qq.order[picked[i]].text}</b>
                     {!ok && <> · Correct: <b>{qq.order[qq.answerPos].text}</b></>}
@@ -238,7 +258,7 @@ export default function QuizLab() {
 
         <div className="quiz-progress"><div style={{ width: `${(index / questions.length) * 100}%` }} /></div>
 
-        <p className="quiz-question">{q.q}</p>
+        <p className="quiz-question" style={{ whiteSpace: "pre-line" }}>{q.q}</p>
 
         <div className="quiz-options">
           {q.order.map((opt, pos) => {

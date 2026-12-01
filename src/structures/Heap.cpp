@@ -3,10 +3,28 @@
 
 using namespace std;
 
-Heap::Heap(bool isMax)
+Heap::Heap(bool isMax, int initialCapacity)
 {
+    capacity = initialCapacity < 1 ? 1 : initialCapacity;
+    arr = new int[capacity];
     count = 0;
     maxHeap = isMax;
+}
+
+Heap::~Heap()
+{
+    delete[] arr;
+}
+
+void Heap::grow()
+{
+    int newCapacity = capacity * 2;
+    int* bigger = new int[newCapacity];
+    for (int i = 0; i < count; i++)
+        bigger[i] = arr[i];
+    delete[] arr;
+    arr = bigger;
+    capacity = newCapacity;
 }
 
 bool Heap::higher(int a, int b)
@@ -53,11 +71,8 @@ void Heap::heapifyDown(int index)
 
 bool Heap::insert(int value)
 {
-    if (isFull())
-    {
-        cout << "Heap overflow.\n";
-        return false;
-    }
+    if (count == capacity)
+        grow();
 
     arr[count] = value;
     heapifyUp(count);
@@ -91,7 +106,6 @@ int Heap::peek()
 }
 
 bool Heap::isEmpty() { return count == 0; }
-bool Heap::isFull() { return count == 100; }
 int Heap::size() { return count; }
 
 void Heap::display()

@@ -390,6 +390,29 @@ void runAdvancedDemos()
     graph.dfs(0);
     graph.shortestPaths(0);
     cout << "Contains a cycle: " << (graph.hasCycle() ? "yes" : "no") << endl;
+
+    cout << "\n========== MINIMUM SPANNING TREE ==========\n";
+    int prim = graph.primMST(0);
+    cout << endl;
+    int kruskal = graph.kruskalMST();
+    cout << "\nBoth algorithms agree: " << (prim == kruskal ? "yes" : "NO (bug!)") << endl;
+
+    cout << "\n========== SELF-BALANCING TREE (AVL vs BST) ==========\n";
+    BST plain;
+    AVL balanced;
+    for (int v = 1; v <= 15; v++)
+    {
+        plain.insert(v);
+        balanced.insert(v);
+    }
+    cout << "Inserted 1..15 in sorted order.\n";
+    cout << "BST height: " << plain.height() << " (degenerates into a chain)\n";
+    cout << "AVL height: " << balanced.height() << " (stays balanced: " << (balanced.isBalanced() ? "yes" : "no") << ")\n";
+    balanced.remove(8);
+    balanced.remove(4);
+    cout << "After deleting 8 and 4, AVL height: " << balanced.height()
+         << ", still balanced: " << (balanced.isBalanced() ? "yes" : "no") << endl;
+    balanced.inorder();
 }
 
 int main()
@@ -406,7 +429,7 @@ int main()
         cout << "2. Experiment Lab\n";
         cout << "3. Complexity Analysis\n";
         cout << "4. Learning and Testing Mode\n";
-        cout << "5. Heap, Hash Table and Graph Demos\n";
+        cout << "5. Heap, Hash Table, Graph, MST and AVL Demos\n";
         cout << "0. Exit\n";
         cout << "--------------------------------------------\n";
         cout << "Enter your choice: ";

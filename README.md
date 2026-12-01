@@ -1,324 +1,136 @@
-# DataStructure_Visualizer
-DS Course project 
 # DSA Toolkit & Visualizer
 
-A from-scratch C++ toolkit for implementing, testing, and experimentally comparing fundamental data structures and algorithms.
+A from-scratch **C++ toolkit** for data structures and algorithms, paired with an interactive **React visualizer** where you can watch every step, go backwards, change the speed and test yourself.
 
-#LIVE DEMO :
-https://jiya-barage.github.io/DataStructure_Visualizer/
+**Live demo:** https://jiya-barage.github.io/DataStructure_Visualizer/
 
-## 📌 Project Overview
-
-**DSA Toolkit & Visualizer** is a C++ based educational toolkit designed to help students understand Data Structures and Algorithms through implementation, experimentation, and performance comparison.
-
+Course project for Data Structure-II · **Group 15**: Shivani Bankar, Jiya Barage, Sadhana Belhekar, Bhakti Patil.
 
 ---
 
-## 🎯 Objectives
+## What is inside
 
-* Implement fundamental data structures from scratch.
-* Implement important searching and sorting algorithms.
-* Provide a common platform for testing different algorithms.
-* Compare algorithms using measurable performance metrics.
-* Support different types of input datasets.
-* Provide an interactive learning and experimentation environment.
-* Develop the project in a modular and extensible architecture.
+### C++ toolkit (`include/`, `src/`)
 
----
+| Area | Implemented from scratch |
+|---|---|
+| Linear structures | Dynamic Array, Singly Linked List, Stack, Queue (growable circular buffer), Circular Queue, Deque |
+| Trees | Binary Tree (level-order insert), Binary Search Tree (insert, delete, search), AVL Tree (insert, delete, all four rotations) |
+| Other structures | Binary Heap (min / max), Hash Table (separate chaining, automatic rehashing) |
+| Searching | Linear Search, Binary Search |
+| Sorting | Bubble, Selection, Insertion, Merge, Quick, Heap Sort |
+| Graphs | Adjacency list, BFS, DFS, Dijkstra, cycle detection, **Prim's MST**, **Kruskal's MST** (with union-find) |
+| Analysis | Metrics engine (comparisons, swaps, assignments, accesses, recursion, time), experiment lab, complexity table, prediction / learning mode |
 
-## 🧱 Data Structures Implemented
+Design notes:
 
-### Linear Data Structures
+* Everything that owns memory has a destructor, and copying is disabled where a shallow copy would cause a double free (rule of three).
+* Stack, Queue, Array, Heap, Hash Table and Graph grow automatically. Circular Queue and Deque are fixed-capacity by definition, but the capacity is chosen at construction.
+* The suite is run under AddressSanitizer and UBSan, so leaks and out-of-range accesses fail the build.
 
-* Array
-* Singly Linked List
-* Stack
-* Queue
-* Circular Queue
-* Deque
+### Web visualizer (`frontend/`)
 
-### Non-Linear Data Structures
-
-* Binary Tree
-* Binary Search Tree (BST)
-* AVL Tree
-
-### Also Implemented
-
-* Binary Heap (min / max)
-* Hash Table (separate chaining)
-* Graph (adjacency list) with BFS, DFS, Dijkstra shortest paths and cycle detection
-
----
-
-## 🔍 Searching Algorithms
-
-Currently implemented:
-
-* Linear Search
-* Binary Search
+| Page | Highlights |
+|---|---|
+| Sorting | Bubble, Selection, Insertion, Merge (with recursion map), Quick (pivot) and Heap Sort; custom or random arrays; play / pause / step; real measured run time |
+| Searching | Linear, Binary, Jump and Interpolation search; **custom / random / sorted-random array**; warning and one-click fix when the array is not sorted; low / high / mid pointers; play, pause, **step back**, **speed slider**; large-array benchmark |
+| Graphs & MST | BFS, DFS, Dijkstra, **Prim** and **Kruskal**; resizable graph; editable edge weights; key table (Prim), sorted edge list and component colours (Kruskal); Prim vs Kruskal comparison |
+| Stack, Queue | Push / pop / enqueue / dequeue with measured time |
+| Circular Queue & Deque | Ring view with front and rear pointers and wrap-around |
+| Linked List | Insert, delete, search, reverse |
+| BST, AVL | Traversal animations; AVL shows balance factors and every rotation, with a plain-BST switch to compare |
+| Heap | Max / min heap with animated sift-up and sift-down, array and tree view, bottom-up build |
+| Hash Table | Buckets, collisions, chains, load factor, auto-rehash |
+| Experiment Lab | Compare six sorts on five kinds of input data |
+| Quiz & Test | 228 written questions + about 30 generators that create fresh questions every time (so the pool never runs out); filter by difficulty and topic; practice or timed test; retry only the ones you missed |
 
 ---
 
-## 🔄 Sorting Algorithms
+## Build and run
 
-Currently implemented:
-
-* Bubble Sort
-* Selection Sort
-* Insertion Sort
-* Merge Sort
-* Quick Sort
-* Heap Sort
-
----
-
-## 📊 Experimental Analysis
-
-A major goal of the project is to go beyond simply displaying algorithm implementations.
-
-The toolkit is being designed to experimentally compare algorithms using metrics such as:
-
-* Number of comparisons
-* Number of swaps
-* Number of assignments
-* Array accesses
-* Recursive calls
-* Execution time
-
-Different input datasets will also be used for experimentation, including:
-
-* Random data
-* Sorted data
-* Reverse-sorted data
-* Nearly-sorted data
-* Duplicate-heavy data
-
----
-
-## 💡 Key Features
-
-### 1. From-Scratch Implementation
-
-Core data structures and algorithms are implemented manually using:
-
-* Raw arrays
-* Pointers
-* Dynamic nodes
-* Recursion
-* Fundamental C++ programming techniques
-
-### 2. Algorithm Experimentation
-
-Instead of only showing how an algorithm works, the project aims to allow users to experimentally observe how different algorithms behave on different datasets.
-
-### 3. Performance Comparison
-
-Algorithms can be compared using measurable operation counts and execution time.
-
-### 4. Learning-Oriented Design
-
-The toolkit is intended to support students in understanding:
-
-* How algorithms operate
-* How data structures behave
-* Why algorithms have different complexities
-* How input characteristics affect performance
-
-
-## 🏗️ Project Architecture
-
-
-DSA Toolkit & Visualizer
-│
-├── Input Module
-│   └── Dataset / User Input
-│
-├── Processing Module
-│   ├── Searching Algorithms
-│   ├── Sorting Algorithms
-│   └── Data Structure Operations
-│
-├── Storage Module
-│   └── Data Structures
-│
-└── Output Module
-    ├── Results
-    ├── Performance Metrics
-    └── Experimental Comparisons
-```
-
----
-
-## 📁 Project Structure
-
-```text
-DS CP/
-│
-├── include/
-│   ├── algorithms/
-│   │   ├── Searching.h
-│   │   └── Sorting.h
-│   │
-│   ├── metrics/
-│   ├── structures/
-│   │
-│   └── visualization/
-│
-├── src/
-│   ├── algorithms/
-│   │   ├── Graph.cpp
-│   │   ├── Searching.cpp
-│   │   └── Sorting.cpp
-│   │
-│   ├── metrics/
-│   │   └── Metrics.cpp
-│   │
-│   ├── structures/
-│   │   ├── Array.cpp
-│   │   ├── AVL.cpp
-│   │   ├── BinaryTree.cpp
-│   │   ├── BST.cpp
-│   │   ├── CircularQueue.cpp
-│   │   ├── Deque.cpp
-│   │   ├── HashTable.cpp
-│   │   ├── Heap.cpp
-│   │   ├── LinkedList.cpp
-│   │   ├── Queue.cpp
-│   │   └── Stack.cpp
-│   │
-│   ├── visualization/
-│   │   └── Visualizer.cpp
-│   │
-│   └── main.cpp
-│
-├── tests/
-├── .gitignore
-└── README.md
-```
-
----
-
-## 🛠️ Technologies Used
-
-* **Language:** C++
-* **Compiler:** GCC / G++
-* **Development Environment:** Visual Studio Code
-* **Version Control:** Git & GitHub
-
----
-
-## ▶️ How to Compile
-
-From the project root:
+### C++ (needs `g++` with C++17 and `make`)
 
 ```bash
-g++ -std=c++17 src/main.cpp src/*/*.cpp -o main
+make          # build the CLI into build/dsa
+make run      # build and run it
+make test     # unit + property tests (about 4,500 checks)
+make check    # the same tests under AddressSanitizer + UBSan
+make clean
 ```
 
-Run the unit checks for Heap / Hash Table / Graph:
+Without `make`:
 
 ```bash
-g++ -std=c++17 tests/test_new_structures.cpp src/structures/Heap.cpp src/structures/HashTable.cpp src/algorithms/Graph.cpp -o tests/test_new
-./tests/test_new
+g++ -std=c++17 -Iinclude src/main.cpp $(find src -name '*.cpp' ! -name main.cpp) -o dsa
+g++ -std=c++17 -Iinclude tests/test_all.cpp $(find src -name '*.cpp' ! -name main.cpp) -o tests_bin && ./tests_bin
 ```
 
-### Web visualizer (React + Vite)
+### Web app (needs Node 20+)
 
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev       # development server
+npm run build     # production build in frontend/dist
+npm run lint
 ```
 
-The web app opens in **light mode by default**; the toggle in the top bar switches to dark and your choice is remembered.
-Pages: Dashboard, Stack, Queue, Sorting, Searching, Linked List, Binary Search Tree, Graphs (BFS / DFS / Dijkstra with adjustable size), Experiment Lab and a Quiz & Test section (Easy / Medium / Hard, practice or timed). Every visualizer shows the real measured run time in ns, µs or ms.
+Pushing to `main` deploys the site to GitHub Pages through `.github/workflows/deploy.yml`.
 
-Run:
+---
 
-### Windows
+## Project structure
 
-```powershell
-.\main
+```text
+.
+├── include/            C++ headers, grouped by area
+│   ├── structures/
+│   ├── algorithms/
+│   ├── metrics/  experiments/  analysis/  learning/
+├── src/                C++ implementations (same layout) + main.cpp
+├── tests/test_all.cpp  unit and property tests
+├── Makefile
+├── frontend/
+│   └── src/
+│       ├── *Visualizer.jsx     one file per page
+│       ├── graphAlgos.js       step-by-step BFS / DFS / Dijkstra / Prim / Kruskal
+│       ├── algorithms.js       plain algorithms used for honest timing
+│       ├── usePlayer.js        shared play / pause / step / back engine
+│       ├── quizData.js         written questions
+│       ├── quizGen.js          question generators
+│       └── Studio.css          theme, background and newer page styles
+└── .github/workflows/deploy.yml
 ```
 
-Individual modules can also be compiled and tested independently during development.
+---
+
+## How the tests work
+
+`tests/test_all.cpp` checks every structure against a reference (`std::vector`, `std::sort`):
+
+* sorted input makes a BST a chain but keeps an AVL tree balanced (checked after **every** insert and delete),
+* random insert / delete sequences must always match a reference set,
+* all six sorts are compared with `std::sort` on random arrays with duplicates and negatives,
+* Prim and Kruskal must agree on 200 random graphs, including disconnected ones, and match a known textbook answer,
+* growth paths (stack, queue wrap-around, heap and hash-table rehash) are pushed far beyond their starting capacity.
 
 ---
 
-## 📈 Current Development Status
+## Complexity cheat sheet
 
-### Completed
-
-* [x] Project structure
-* [x] Array
-* [x] Singly Linked List
-* [x] Stack
-* [x] Queue
-* [x] Circular Queue
-* [x] Deque
-* [x] Binary Tree
-* [x] Binary Search Tree
-* [x] AVL Tree
-* [x] Linear Search
-* [x] Binary Search
-* [x] Bubble Sort
-* [x] Selection Sort
-* [x] Insertion Sort
-* [x] Merge Sort
-* [x] Quick Sort
-* [x] Heap Sort
-
-### Also Completed
-
-* [x] Performance Metrics Engine
-* [x] Experimental Comparison Module
-* [x] Dataset Generation
-* [x] Graph Algorithms
-* [x] Heap Data Structure
-* [x] Hash Table
-* [x] Visualization Module
-* [x] Prediction / Interactive Learning Mode
+| Algorithm | Best | Average | Worst | Space |
+|---|---|---|---|---|
+| Linear search | O(1) | O(n) | O(n) | O(1) |
+| Binary search | O(1) | O(log n) | O(log n) | O(1) |
+| Bubble / Selection / Insertion | O(n) / O(n²) / O(n) | O(n²) | O(n²) | O(1) |
+| Merge sort | O(n log n) | O(n log n) | O(n log n) | O(n) |
+| Quick sort | O(n log n) | O(n log n) | O(n²) | O(log n) |
+| Heap sort | O(n log n) | O(n log n) | O(n log n) | O(1) |
+| Prim (array version) | | | O(V²) | O(V) |
+| Kruskal | | | O(E log E) | O(E) |
 
 ---
 
-## 🚀 Future Scope
+## Licence
 
-The project can be extended into a complete DSA experimentation and learning platform with:
-
-* Interactive algorithm visualization
-* Step-by-step execution
-* Dataset generation and customization
-* Automated algorithm benchmarking
-* Performance comparison tables
-* Prediction mode where students predict algorithm operations before execution
-* Graph algorithm visualization
-* Complexity analysis
-* Experiment history and result comparison
-* Additional data structures and algorithms
-
----
-
-## 👥 Team
-
-**Group 15**
-
-* Shivani Bankar
-* Jiya Barage
-* Sadhana Belhekar
-* Bhakti Patil
-
----
-
-## 📚 Academic Context
-
-This project is developed as part of the Data Structure-II course and focuses on applying fundamental concepts of:
-
-* Data Structures
-* Algorithms
-* Recursion
-* Pointers
-* Dynamic Memory
-* Algorithm Analysis
-* Experimental Performance Comparison
-* Modular C++ Programming
+MIT. See `LICENSE`.

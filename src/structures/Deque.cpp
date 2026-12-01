@@ -2,19 +2,26 @@
 #include <iostream>
 using namespace std;
 
-Deque::Deque()
+Deque::Deque(int cap)
 {
+    capacity = cap < 1 ? 1 : cap;
+    arr = new int[capacity];
     front = 0;
     rear = -1;
     count = 0;
 }
 
-void Deque::insertFront(int value)
+Deque::~Deque()
+{
+    delete[] arr;
+}
+
+bool Deque::insertFront(int value)
 {
     if (isFull())
     {
         cout << "Deque overflow.\n";
-        return;
+        return false;
     }
 
     if (isEmpty())
@@ -24,19 +31,20 @@ void Deque::insertFront(int value)
     }
     else
     {
-        front = (front - 1 + 100) % 100;
+        front = (front - 1 + capacity) % capacity;
     }
 
     arr[front] = value;
     count++;
+    return true;
 }
 
-void Deque::insertRear(int value)
+bool Deque::insertRear(int value)
 {
     if (isFull())
     {
         cout << "Deque overflow.\n";
-        return;
+        return false;
     }
 
     if (isEmpty())
@@ -46,19 +54,20 @@ void Deque::insertRear(int value)
     }
     else
     {
-        rear = (rear + 1) % 100;
+        rear = (rear + 1) % capacity;
     }
 
     arr[rear] = value;
     count++;
+    return true;
 }
 
-void Deque::deleteFront()
+bool Deque::deleteFront()
 {
     if (isEmpty())
     {
         cout << "Deque underflow.\n";
-        return;
+        return false;
     }
 
     if (count == 1)
@@ -68,18 +77,19 @@ void Deque::deleteFront()
     }
     else
     {
-        front = (front + 1) % 100;
+        front = (front + 1) % capacity;
     }
 
     count--;
+    return true;
 }
 
-void Deque::deleteRear()
+bool Deque::deleteRear()
 {
     if (isEmpty())
     {
         cout << "Deque underflow.\n";
-        return;
+        return false;
     }
 
     if (count == 1)
@@ -89,10 +99,11 @@ void Deque::deleteRear()
     }
     else
     {
-        rear = (rear - 1 + 100) % 100;
+        rear = (rear - 1 + capacity) % capacity;
     }
 
     count--;
+    return true;
 }
 
 int Deque::getFront()
@@ -124,8 +135,10 @@ bool Deque::isEmpty()
 
 bool Deque::isFull()
 {
-    return count == 100;
+    return count == capacity;
 }
+
+int Deque::size() { return count; }
 
 void Deque::display()
 {
@@ -139,7 +152,7 @@ void Deque::display()
 
     for (int i = 0; i < count; i++)
     {
-        int index = (front + i) % 100;
+        int index = (front + i) % capacity;
         cout << arr[index] << " ";
     }
 

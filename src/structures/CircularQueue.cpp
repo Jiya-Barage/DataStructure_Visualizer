@@ -2,36 +2,45 @@
 #include <iostream>
 using namespace std;
 
-CircularQueue::CircularQueue()
+CircularQueue::CircularQueue(int cap)
 {
+    capacity = cap < 1 ? 1 : cap;
+    arr = new int[capacity];
     front = 0;
     rear = -1;
     count = 0;
 }
 
-void CircularQueue::enqueue(int value)
+CircularQueue::~CircularQueue()
+{
+    delete[] arr;
+}
+
+bool CircularQueue::enqueue(int value)
 {
     if (isFull())
     {
         cout << "Circular Queue overflow.\n";
-        return;
+        return false;
     }
 
-    rear = (rear + 1) % 100;
+    rear = (rear + 1) % capacity;
     arr[rear] = value;
     count++;
+    return true;
 }
 
-void CircularQueue::dequeue()
+bool CircularQueue::dequeue()
 {
     if (isEmpty())
     {
         cout << "Circular Queue underflow.\n";
-        return;
+        return false;
     }
 
-    front = (front + 1) % 100;
+    front = (front + 1) % capacity;
     count--;
+    return true;
 }
 
 int CircularQueue::peek()
@@ -45,15 +54,10 @@ int CircularQueue::peek()
     return arr[front];
 }
 
-bool CircularQueue::isEmpty()
-{
-    return count == 0;
-}
-
-bool CircularQueue::isFull()
-{
-    return count == 100;
-}
+bool CircularQueue::isEmpty() { return count == 0; }
+bool CircularQueue::isFull() { return count == capacity; }
+int CircularQueue::size() { return count; }
+int CircularQueue::getCapacity() { return capacity; }
 
 void CircularQueue::display()
 {
@@ -64,12 +68,7 @@ void CircularQueue::display()
     }
 
     cout << "Circular Queue: ";
-
     for (int i = 0; i < count; i++)
-    {
-        int index = (front + i) % 100;
-        cout << arr[index] << " ";
-    }
-
+        cout << arr[(front + i) % capacity] << " ";
     cout << endl;
 }

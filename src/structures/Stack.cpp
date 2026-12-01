@@ -1,24 +1,37 @@
-
 #include "../../include/structures/Stack.h"
 #include <iostream>
 
 using namespace std;
 
-Stack::Stack()
+Stack::Stack(int initialCapacity)
 {
+    capacity = initialCapacity < 1 ? 1 : initialCapacity;
+    arr = new int[capacity];
     top = -1;
+}
+
+Stack::~Stack()
+{
+    delete[] arr;
+}
+
+void Stack::grow()
+{
+    int newCapacity = capacity * 2;
+    int* bigger = new int[newCapacity];
+    for (int i = 0; i <= top; i++)
+        bigger[i] = arr[i];
+    delete[] arr;
+    arr = bigger;
+    capacity = newCapacity;
 }
 
 bool Stack::push(int value)
 {
-    if (isFull())
-    {
-        cout << "Stack overflow.\n";
-        return false;
-    }
+    if (top + 1 == capacity)
+        grow();
 
-    top++;
-    arr[top] = value;
+    arr[++top] = value;
     return true;
 }
 
@@ -45,22 +58,10 @@ int Stack::peek()
     return arr[top];
 }
 
-bool Stack::isEmpty()
-{
-    return top == -1;
-}
+bool Stack::isEmpty() { return top == -1; }
+int Stack::size() { return top + 1; }
+int Stack::getCapacity() { return capacity; }
 
-bool Stack::isFull()
-{
-    return top == 99;
-}
-
-int Stack::size()
-{
-    return top + 1;
-}
-
-// Returns elements from bottom to top.
 int Stack::getElement(int index)
 {
     if (index < 0 || index >= size())
@@ -77,10 +78,8 @@ void Stack::display()
         return;
     }
 
-    cout << "Stack: ";
-
+    cout << "Stack (top first): ";
     for (int i = top; i >= 0; i--)
         cout << arr[i] << " ";
-
     cout << endl;
 }

@@ -1,27 +1,32 @@
 #ifndef HEAP_H
 #define HEAP_H
 
-// Fixed-capacity binary heap (max-heap by default, min-heap if constructed with false).
+// Binary heap (max-heap by default, min-heap if constructed with false).
+// Storage grows automatically.
 class Heap
 {
 private:
-    int arr[100];
+    int* arr;
+    int capacity;
     int count;
     bool maxHeap;
 
     bool higher(int a, int b);
     void heapifyUp(int index);
     void heapifyDown(int index);
+    void grow();
 
 public:
-    Heap(bool isMax = true);
+    explicit Heap(bool isMax = true, int initialCapacity = 16);
+    ~Heap();
+    Heap(const Heap&) = delete;
+    Heap& operator=(const Heap&) = delete;
 
     bool insert(int value);
     bool extractTop(int &value);
     int peek();
 
     bool isEmpty();
-    bool isFull();
     int size();
 
     void display();

@@ -1,25 +1,40 @@
-
 #include "../../include/structures/Queue.h"
 #include <iostream>
 
 using namespace std;
 
-Queue::Queue()
+Queue::Queue(int initialCapacity)
 {
+    capacity = initialCapacity < 1 ? 1 : initialCapacity;
+    arr = new int[capacity];
     front = 0;
-    rear = -1;
+    count = 0;
+}
+
+Queue::~Queue()
+{
+    delete[] arr;
+}
+
+void Queue::grow()
+{
+    int newCapacity = capacity * 2;
+    int* bigger = new int[newCapacity];
+    for (int i = 0; i < count; i++)
+        bigger[i] = arr[(front + i) % capacity];   // unwrap into the new buffer
+    delete[] arr;
+    arr = bigger;
+    capacity = newCapacity;
+    front = 0;
 }
 
 bool Queue::enqueue(int value)
 {
-    if (isFull())
-    {
-        cout << "Queue overflow.\n";
-        return false;
-    }
+    if (count == capacity)
+        grow();
 
-    rear++;
-    arr[rear] = value;
+    arr[(front + count) % capacity] = value;
+    count++;
     return true;
 }
 
@@ -31,14 +46,8 @@ bool Queue::dequeue()
         return false;
     }
 
-    front++;
-
-    if (front > rear)
-    {
-        front = 0;
-        rear = -1;
-    }
-
+    front = (front + 1) % capacity;
+    count--;
     return true;
 }
 
@@ -53,31 +62,16 @@ int Queue::peek()
     return arr[front];
 }
 
-bool Queue::isEmpty()
-{
-    return front > rear;
-}
+bool Queue::isEmpty() { return count == 0; }
+int Queue::size() { return count; }
+int Queue::getCapacity() { return capacity; }
 
-bool Queue::isFull()
-{
-    return rear == 99;
-}
-
-int Queue::size()
-{
-    if (isEmpty())
-        return 0;
-
-    return rear - front + 1;
-}
-
-// Returns elements in front-to-rear order.
 int Queue::getElement(int index)
 {
-    if (index < 0 || index >= size())
+    if (index < 0 || index >= count)
         return -1;
 
-    return arr[front + index];
+    return arr[(front + index) % capacity];
 }
 
 void Queue::display()
@@ -88,10 +82,8 @@ void Queue::display()
         return;
     }
 
-    cout << "Queue: ";
-
-    for (int i = front; i <= rear; i++)
-        cout << arr[i] << " ";
-
+    cout << "Queue (front first): ";
+    for (int i = 0; i < count; i++)
+        cout << arr[(front + i) % capacity] << " ";
     cout << endl;
 }

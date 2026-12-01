@@ -140,3 +140,40 @@ export function dijkstra(adj, source) {
   }
   return { dist, prev, order };
 }
+
+/* ---------- More searching algorithms (both need a sorted array) ---------- */
+
+export function jumpSearch(arr, target) {
+  const n = arr.length;
+  if (n === 0) return -1;
+  const step = Math.max(1, Math.floor(Math.sqrt(n)));
+  let prev = 0;
+  let curr = step;
+  while (prev < n && arr[Math.min(curr, n) - 1] < target) {
+    prev = curr;
+    curr += step;
+  }
+  for (let i = prev; i < Math.min(curr, n); i++) {
+    if (arr[i] === target) return i;
+    if (arr[i] > target) return -1;
+  }
+  return -1;
+}
+
+export function interpolationSearch(arr, target) {
+  let lo = 0, hi = arr.length - 1;
+  while (lo <= hi && target >= arr[lo] && target <= arr[hi]) {
+    if (arr[hi] === arr[lo]) return arr[lo] === target ? lo : -1;
+    const pos = lo + Math.floor(((target - arr[lo]) * (hi - lo)) / (arr[hi] - arr[lo]));
+    if (arr[pos] === target) return pos;
+    if (arr[pos] < target) lo = pos + 1; else hi = pos - 1;
+  }
+  return -1;
+}
+
+export const plainSearchers = {
+  "Linear Search": linearSearch,
+  "Binary Search": binarySearch,
+  "Jump Search": jumpSearch,
+  "Interpolation Search": interpolationSearch,
+};

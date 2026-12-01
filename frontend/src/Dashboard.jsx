@@ -17,11 +17,15 @@ const TOPIC_CARDS = [
   { key: "Queue", title: "Queue", text: "First In, First Out. Enqueue at the rear, dequeue from the front.", tag: "Linear" },
   { key: "Linked List", title: "Linked List", text: "Nodes joined by pointers. Insert, delete, search and reverse.", tag: "Linear" },
   { key: "Trees", title: "Binary Search Tree", text: "Insert, delete and search, with animated traversals.", tag: "Non-linear" },
-  { key: "Graph", title: "Graphs", text: "BFS, DFS and Dijkstra on a graph you can resize.", tag: "Non-linear" },
-  { key: "Sorting", title: "Sorting", text: "Step through Bubble, Selection, Insertion and Merge Sort.", tag: "Algorithm" },
-  { key: "Searching", title: "Searching", text: "Linear vs binary search, plus a large-array benchmark.", tag: "Algorithm" },
+  { key: "AVL", title: "AVL Tree", text: "Self-balancing tree. Watch every rotation, with balance factors.", tag: "Non-linear" },
+  { key: "Heap", title: "Binary Heap", text: "Max and min heaps with animated sift-up and sift-down.", tag: "Non-linear" },
+  { key: "Hash Table", title: "Hash Table", text: "Buckets, collisions, chaining and automatic rehashing.", tag: "Hashing" },
+  { key: "Queue Variants", title: "Circular Queue & Deque", text: "A ring of slots that wraps around, plus insertion at both ends.", tag: "Linear" },
+  { key: "Graph", title: "Graphs & MST", text: "BFS, DFS, Dijkstra, Prim and Kruskal, with play, pause and step back.", tag: "Non-linear" },
+  { key: "Sorting", title: "Sorting", text: "Step through Bubble, Selection, Insertion, Merge, Quick and Heap Sort.", tag: "Algorithm" },
+  { key: "Searching", title: "Searching", text: "Linear, Binary, Jump and Interpolation search on your own array, with a benchmark.", tag: "Algorithm" },
   { key: "Experiment Lab", title: "Experiment Lab", text: "Compare six sorts on five kinds of input data.", tag: "Analysis" },
-  { key: "Quiz", title: "Quiz & Test", text: "Practice or timed tests at Easy, Medium and Hard levels.", tag: "Learn" },
+  { key: "Quiz", title: "Quiz & Test", text: "Hundreds of questions plus endless generated ones, by level and topic.", tag: "Learn" },
 ];
 
 export default function Dashboard({ onOpen }) {
@@ -57,10 +61,10 @@ export default function Dashboard({ onOpen }) {
           </div>
         </div>
         <div className="hero-facts">
-          <div><strong>11</strong><span>data structures in the C++ toolkit</span></div>
-          <div><strong>8</strong><span>sorting and searching algorithms</span></div>
-          <div><strong>3</strong><span>graph algorithms</span></div>
-          <div><strong>3</strong><span>quiz levels</span></div>
+          <div><strong>12</strong><span>data structures, built from scratch in C++</span></div>
+          <div><strong>10</strong><span>sorting and searching algorithms</span></div>
+          <div><strong>5</strong><span>graph algorithms incl. Prim and Kruskal</span></div>
+          <div><strong>230+</strong><span>quiz questions, plus endless generated ones</span></div>
         </div>
       </section>
 

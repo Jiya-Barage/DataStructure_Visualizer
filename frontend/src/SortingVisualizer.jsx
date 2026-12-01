@@ -8,6 +8,7 @@ import {
 } from "react";
 import { plainSorters } from "./algorithms";
 import { formatTime, measureNet } from "./timing";
+import { SPEED_MS, speedLabel } from "./usePlayer";
 import "./SortingVisualizer.css";
 
 const STARTING_ARRAY = [64, 34, 25, 12, 22, 11, 90];
@@ -365,6 +366,145 @@ function buildSortFrames(items, algorithm) {
     mergeSort(0, n - 1);
   }
 
+  // QUICK SORT (Lomuto partition, last element as pivot)
+  if (algorithm === "Quick Sort") {
+    const done = makeFlags(n, () => false);
+
+    function quickSort(low, high) {
+      if (low > high) return;
+
+      if (low === high) {
+        done[low] = true;
+        addFrame(
+          "pass", -1, -1,
+          `Range [${low}, ${high}] has one element. ${array[low].value} is already in its final position.`,
+          done
+        );
+        return;
+      }
+
+      const pivot = array[high].value;
+      addFrame(
+        "select", high, -1,
+        `Partition [${low}, ${high}]. The last element, ${pivot}, is the pivot. Smaller values will go to its left.`,
+        done,
+        { pivot: high }
+      );
+
+      let i = low;
+      for (let j = low; j < high; j++) {
+        comparisons++;
+        const value = array[j].value;
+        addFrame(
+          "compare", j, high,
+          `Compare ${value} with the pivot ${pivot}. ${value < pivot ? "It is smaller, so it belongs on the left side." : "It is not smaller, so it stays on the right side."}`,
+          done,
+          { pivot: high }
+        );
+
+        if (value < pivot) {
+          if (i !== j) {
+            [array[i], array[j]] = [array[j], array[i]];
+            swaps++;
+            addFrame(
+              "swap", i, j,
+              `Swap ${array[j].value} and ${array[i].value} to grow the "smaller than pivot" section.`,
+              done,
+              { pivot: high }
+            );
+          }
+          i++;
+        }
+      }
+
+      if (i !== high) {
+        [array[i], array[high]] = [array[high], array[i]];
+        swaps++;
+        addFrame(
+          "swap", i, high,
+          `Put the pivot ${pivot} between the smaller and larger values by swapping it into index ${i}.`,
+          done,
+          { pivot: i }
+        );
+      }
+
+      done[i] = true;
+      addFrame(
+        "pass", -1, -1,
+        `Pivot ${pivot} is now in its final position (index ${i}). Sort the left part [${low}, ${i - 1}] and the right part [${i + 1}, ${high}] the same way.`,
+        done
+      );
+
+      quickSort(low, i - 1);
+      quickSort(i + 1, high);
+    }
+
+    quickSort(0, n - 1);
+  }
+
+  // HEAP SORT (max-heap)
+  if (algorithm === "Heap Sort") {
+    const done = makeFlags(n, () => false);
+
+    function heapify(size, root, label) {
+      let largest = root;
+      const left = 2 * root + 1;
+      const right = 2 * root + 2;
+
+      if (left < size) {
+        comparisons++;
+        addFrame(
+          "compare", left, largest,
+          `${label}Compare the left child ${array[left].value} (index ${left}) with its parent ${array[largest].value}.`,
+          done,
+          { heapSize: size }
+        );
+        if (array[left].value > array[largest].value) largest = left;
+      }
+      if (right < size) {
+        comparisons++;
+        addFrame(
+          "compare", right, largest,
+          `${label}Compare the right child ${array[right].value} (index ${right}) with the largest so far, ${array[largest].value}.`,
+          done,
+          { heapSize: size }
+        );
+        if (array[right].value > array[largest].value) largest = right;
+      }
+
+      if (largest !== root) {
+        [array[root], array[largest]] = [array[largest], array[root]];
+        swaps++;
+        addFrame(
+          "swap", root, largest,
+          `${label}Swap parent and child so the larger value moves up. Continue sifting down from index ${largest}.`,
+          done,
+          { heapSize: size }
+        );
+        heapify(size, largest, label);
+      }
+    }
+
+    addFrame("pass", -1, -1, "Phase 1: turn the array into a max-heap. Every parent must be at least as large as its children.", done, { heapSize: n });
+    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) heapify(n, i, "Build heap: ");
+    addFrame("pass", -1, -1, `The max-heap is built. The largest value, ${array[0].value}, is at the root.`, done, { heapSize: n });
+
+    for (let end = n - 1; end > 0; end--) {
+      const top = array[0].value;
+      [array[0], array[end]] = [array[end], array[0]];
+      swaps++;
+      done[end] = true;
+      addFrame(
+        "swap", 0, end,
+        `Phase 2: swap the root ${top} (the maximum) with the last heap element. ${top} is now in its final position.`,
+        done,
+        { heapSize: end }
+      );
+      heapify(end, 0, "Restore heap: ");
+    }
+    done[0] = true;
+  }
+
   addFrame(
     "complete",
     -1,
@@ -414,6 +554,22 @@ const ALGORITHM_INFO = {
     space: "O(n)",
     note:
       "Merge Sort recursively divides the array and combines sorted groups using a temporary buffer.",
+  },
+  "Quick Sort": {
+    best: "O(n log n)",
+    average: "O(n log n)",
+    worst: "O(n²)",
+    space: "O(log n)",
+    note:
+      "Quick Sort is usually the fastest in practice. With the last element as pivot, an already sorted array is its worst case (O(n²)).",
+  },
+  "Heap Sort": {
+    best: "O(n log n)",
+    average: "O(n log n)",
+    worst: "O(n log n)",
+    space: "O(1)",
+    note:
+      "Heap Sort sorts in place and is never slower than O(n log n), but it is not stable and jumps around memory.",
   },
 };
 
@@ -550,7 +706,8 @@ function SortingVisualizer() {
 
   const [currentFrame, setCurrentFrame] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1200);
+  const [speedLevel, setSpeedLevel] = useState(3);
+  const speed = SPEED_MS[speedLevel - 1];
   const [customInput, setCustomInput] = useState(
     STARTING_ARRAY.join(", ")
   );
@@ -649,6 +806,11 @@ function SortingVisualizer() {
     setIsPlaying(true);
   }
 
+  function stepBack() {
+    setIsPlaying(false);
+    setCurrentFrame((current) => Math.max(Math.min(current, frames.length - 1) - 1, 0));
+  }
+
   function stepForward() {
     setIsPlaying(false);
     setCurrentFrame((current) =>
@@ -724,7 +886,7 @@ function SortingVisualizer() {
   const status = {
     ready: "READY",
     compare: "COMPARING",
-    select: "NEW MINIMUM",
+    select: frame.pivot !== undefined ? "PIVOT CHOSEN" : "NEW MINIMUM",
     swap: "SWAPPING",
     pass: "PASS COMPLETE",
     split: "SPLITTING",
@@ -763,6 +925,8 @@ function SortingVisualizer() {
           <option>Selection Sort</option>
           <option>Insertion Sort</option>
           <option>Merge Sort</option>
+          <option>Quick Sort</option>
+          <option>Heap Sort</option>
         </select>
       </div>
 
@@ -892,6 +1056,10 @@ function SortingVisualizer() {
                 frame.action === "merge-place" && inSplitRange
                   ? "sv-in-merge"
                   : "",
+                frame.pivot === index ||
+                (frame.heapSize !== undefined && index >= frame.heapSize)
+                  ? "sv-has-marker"
+                  : "",
               ]
                 .filter(Boolean)
                 .join(" ");
@@ -905,7 +1073,11 @@ function SortingVisualizer() {
                   <span className="sv-split-marker">
                     {frame.action === "split" && frame.splitAt === index
                       ? "SPLIT"
-                      : "\u00a0"}
+                      : frame.pivot === index
+                        ? "PIVOT"
+                        : frame.heapSize !== undefined && index >= frame.heapSize
+                          ? "SORTED"
+                          : "\u00a0"}
                   </span>
 
                   <div className={`sv-cell ${cardState}`}>
@@ -979,7 +1151,7 @@ function SortingVisualizer() {
                 : frame.action === "swap"
                   ? "Swapping elements"
                   : frame.action === "select"
-                    ? "New minimum"
+                    ? (frame.pivot !== undefined ? "Choose the pivot" : "New minimum")
                     : frame.action === "pass"
                       ? "Pass finished"
                       : frame.action === "split"
@@ -1015,6 +1187,14 @@ function SortingVisualizer() {
 
           <button
             className="sv-btn"
+            onClick={stepBack}
+            disabled={safeFrameIndex === 0}
+          >
+            ← Back
+          </button>
+
+          <button
+            className="sv-btn"
             onClick={stepForward}
             disabled={isComplete}
           >
@@ -1026,15 +1206,16 @@ function SortingVisualizer() {
           </button>
 
           <label className="sv-speed">
-            Speed
-            <select
-              value={speed}
-              onChange={(event) => setSpeed(Number(event.target.value))}
-            >
-              <option value={2000}>Slow</option>
-              <option value={1200}>Normal</option>
-              <option value={750}>Fast</option>
-            </select>
+            Speed: <b>{speedLabel(speedLevel)}</b>
+            <input
+              type="range"
+              min="1"
+              max="8"
+              step="1"
+              value={speedLevel}
+              onChange={(event) => setSpeedLevel(Number(event.target.value))}
+              aria-label="Animation speed"
+            />
           </label>
         </div>
       </section>
@@ -1050,7 +1231,11 @@ function SortingVisualizer() {
               ? "Selection Sort finds the minimum in the unsorted section and places it at the beginning of that section."
               : algorithm === "Insertion Sort"
                 ? "Insertion Sort takes the next element and moves it left through adjacent swaps until it fits in the sorted prefix."
-                : "Merge Sort recursively divides the array into smaller groups, then combines those groups by choosing the smallest available front element."}
+                : algorithm === "Merge Sort"
+                  ? "Merge Sort recursively divides the array into smaller groups, then combines those groups by choosing the smallest available front element."
+                  : algorithm === "Quick Sort"
+                    ? "Quick Sort picks a pivot, moves every smaller value to its left and every larger value to its right, then repeats on both sides. The pivot ends up in its final position after each partition."
+                    : "Heap Sort first arranges the array as a max-heap, so the largest value sits at index 0. It then repeatedly swaps that value to the end and repairs the heap in the shrinking front part."}
         </p>
 
         <div className="sv-complexities">

@@ -7,11 +7,16 @@ import TreeVisualizer from "./TreeVisualizer";
 import ExperimentLab from "./ExperimentLab";
 import GraphVisualizer from "./GraphVisualizer";
 import QuizLab from "./QuizLab";
+import HeapVisualizer from "./HeapVisualizer";
+import AVLVisualizer from "./AVLVisualizer";
+import HashTableVisualizer from "./HashTableVisualizer";
+import QueueVariants from "./QueueVariants";
 import Dashboard from "./Dashboard";
 import { formatTime, measure } from "./timing";
 import "./Extras.css";
 import "./Polish.css";
 import "./App.css";
+import "./Studio.css";
 
 function App() {
   const [activeStructure, setActiveStructure] = useState("Dashboard");
@@ -47,6 +52,10 @@ function App() {
     "Linked List": { title: "Linked List Visualizer", view: <LinkedListVisualizer /> },
     Trees: { title: "Binary Search Tree", view: <TreeVisualizer /> },
     Graph: { title: "Graph Explorer", view: <GraphVisualizer /> },
+    AVL: { title: "AVL Tree", view: <AVLVisualizer /> },
+    Heap: { title: "Binary Heap", view: <HeapVisualizer /> },
+    "Hash Table": { title: "Hash Table", view: <HashTableVisualizer /> },
+    "Queue Variants": { title: "Circular Queue & Deque", view: <QueueVariants /> },
     Quiz: { title: "Quiz & Test", view: <QuizLab /> },
     Dashboard: { title: "Dashboard", view: <Dashboard onOpen={switchStructure} /> },
     "Experiment Lab": { title: "Experiment Lab & Complexity", view: <ExperimentLab /> },
@@ -100,7 +109,7 @@ function App() {
     }
 
     if (values.length >= 100) {
-      setNotice(`${activeStructure} is full.`);
+      setNotice(`The picture is limited to 100 values so it stays readable (the C++ ${activeStructure} grows without a limit).`);
       return;
     }
 
@@ -223,7 +232,11 @@ function App() {
         {[
           ["Linked List", "⟶", "Linked List"],
           ["Trees", "⑂", "Binary Search Tree"],
-          ["Graph", "◎", "Graphs"],
+          ["AVL", "⚖", "AVL Tree"],
+          ["Heap", "△", "Binary Heap"],
+          ["Hash Table", "#", "Hash Table"],
+          ["Queue Variants", "↻", "Circular Queue & Deque"],
+          ["Graph", "◎", "Graphs & MST"],
         ].map(([key, icon, label]) => (
           <button
             key={key}
